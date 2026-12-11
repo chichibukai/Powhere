@@ -31,6 +31,14 @@ export const ALERT_WITHIN_MIN = 30;
 // Crowd reports needed before a barangay goes yellow (unverified, red still wins).
 export const CROWD_MIN = 1;
 
+// How long a barangay STAYS yellow after its latest crowd report, then it goes back to green.
+// Scheduled maintenance usually lasts 3-8 hours, so:
+//   latest report is "No power"    -> yellow for CROWD_OFF_HOURS (up to 8h)
+//   latest report is "Power is on" -> yellow for CROWD_ON_HOURS  (3h, power is already back)
+// Each new report restarts the timer. Keep both <= the server window (WINDOW_SEC in api/crowd.js).
+export const CROWD_OFF_HOURS = 8;
+export const CROWD_ON_HOURS = 3;
+
 // Evaluation round tag saved with every feedback response. Change to 'eval-2' for the next round.
 export const EVAL_ROUND = 'eval-1';
 export const EVAL_LABEL = 'First evaluation';

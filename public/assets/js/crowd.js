@@ -1,5 +1,5 @@
 import { draw } from './draw.js';
-import { classify } from './events.js';
+import { classify, serverNow } from './events.js';
 import { S, paths } from './state.js';
 import { $, esc, fmtRange, postJson } from './utils.js';
 
@@ -17,9 +17,7 @@ const STATUS = { off: ['🔌', 'No power'], on: ['💡', 'Power is on'] };
 //   lastTarget which barangay the box was last showing
 let draft = '', msg = null, busy = false, lastSig = '', lastTarget;
 
-// nowSec() -> current time in Unix seconds, based on the SERVER's clock + time passed since.
-// This keeps "5 min ago" correct even if the phone's clock is wrong.
-const nowSec = () => (S.crowdNow || Date.now() / 1000) + (Date.now() - (S.crowdAt || Date.now())) / 1000;
+const nowSec = serverNow; // see events.js
 
 // ago(ts) -> 'just now', '12 min ago' or '1h 5m ago'
 const ago = (ts) => {
@@ -49,15 +47,19 @@ export function initCrowd() {
 }
 
 // loadCrowd() -> GET /api/crowd, save reports in S, count them per barangay
-// (S.crowd.lahug = { off: 3, on: 1 }), then redraw.
+// (S.crowd.lahug = { off: 3, on: 1, last: <ts>, lastStatus: 'off' }), then redraw.
 export function loadCrowd() {
   fetch('api/crowd', { cache: 'no-store' })
     .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then((j) => {
       S.crowdList = (Array.isArray(j.reports) ? j.reports : []).filter((r) => STATUS[r.status]);
-      S.crowdNow = j.now || 0; S.crowdAt = Date.now(); S.crowdWindow = j.windowMin || 180;
+      S.crowdNow = j.now || 0; S.crowdAt = Date.now(); S.crowdWindow = j.windowMin || 480;
       S.crowd = {};
-      S.crowdList.forEach((r) => { const c = (S.crowd[r.key] = S.crowd[r.key] || { off: 0, on: 0 }); c[r.status]++; });
+      // Reports come newest first, so the first one seen for a barangay is its latest (last / lastStatus).
+      S.crowdList.forEach((r) => {
+        const c = (S.crowd[r.key] = S.crowd[r.key] || { off: 0, on: 0, last: r.ts, lastStatus: r.status });
+        c[r.status]++;
+      });
       S.crowdErr = false;
       draw(); // refreshes map outlines + this card
     })

@@ -1,4 +1,4 @@
-import { ALIASES, COLOR, CROWD_MIN, LABEL, RANK } from './config.js';
+import { ALIASES, COLOR, CROWD_MIN, CROWD_OFF_HOURS, CROWD_ON_HOURS, LABEL, RANK } from './config.js';
 import { S, paths } from './state.js';
 import { dayNum, norm, toMin, todayStr } from './utils.js';
 
@@ -24,14 +24,23 @@ export const classify = (e, T) => {
 // bestClass([{c:'done'},{c:'on'}]) -> 'on'. Picks the most important status using RANK in config.js.
 export const bestClass = (list) => list.reduce((b, x) => (RANK[x.c] > RANK[b] ? x.c : b), '');
 
-// crowdFlag(k) -> true if barangay k has enough crowd reports (any status: "No power" OR "Power is on").
+// serverNow() -> current time in Unix seconds, based on the SERVER's clock + time passed since.
+// This keeps "5 min ago" and the yellow timer correct even if the phone's clock is wrong.
+export const serverNow = () => (S.crowdNow || Date.now() / 1000) + (Date.now() - (S.crowdAt || Date.now())) / 1000;
+
+// crowdFlag(k) -> true if barangay k should be yellow right now.
+// Yellow starts with a crowd report and lasts CROWD_OFF_HOURS (latest report "No power", up to 8h)
+// or CROWD_ON_HOURS (latest report "Power is on", 3h) after the LATEST report. After that it goes
+// back to green. S.crowd[k] = { off, on, last (ts of newest report), lastStatus } -- see crowd.js.
 // Reports are about RIGHT NOW, so it only applies when the person is looking at today. It ALSO applies
 // when the feed has nothing for today (S.hasToday = false) and the map falls back to another date,
 // otherwise the yellow would never show on days without a listed brownout.
 export const crowdFlag = (k) => {
   const c = S.crowd[k];
   const viewingNow = S.day === todayStr() || !S.hasToday;
-  return !!c && viewingNow && c.off + c.on >= CROWD_MIN;
+  if (!c || !viewingNow || c.off + c.on < CROWD_MIN) return false;
+  const hours = c.lastStatus === 'off' ? CROWD_OFF_HOURS : CROWD_ON_HOURS;
+  return serverNow() - c.last < hours * 3600;
 };
 
 // touchesDay(e, '2026-12-03') -> true if ANY part of the event falls on that date.

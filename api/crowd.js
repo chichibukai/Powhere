@@ -1,6 +1,6 @@
 // /api/crowd — the "Crowdsource" box (people reporting "No power" / "Power is on").
 //
-//   GET  -> list of reports from the last 3 hours
+//   GET  -> list of reports from the last 8 hours
 //   POST -> add a report. Body: { key: 'lahug', name: 'Lahug', status: 'off' | 'on', note: 'optional' }
 //
 // Reports are stored as rows in 'crowd.jsonl' (Upstash Redis on Vercel, a local file in dev).
@@ -9,7 +9,7 @@ import { appendRow, readRows, pruneRows, clientId, cleanText } from '../lib/stor
 import { jsonOut, postedJson } from '../lib/http.js';
 
 const FILE = 'crowd.jsonl';
-const WINDOW_SEC = 3 * 3600;   // reports shown on the page
+const WINDOW_SEC = 8 * 3600;   // reports shown on the page (must be >= CROWD_OFF_HOURS in config.js)
 const DOUBLE_TAP_SEC = 3;      // only blocks accidental double-taps
 const KEEP_SEC = 7 * 86400;    // how long reports are kept
 
