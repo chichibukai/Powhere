@@ -44,15 +44,21 @@ export const fmtDate = (d) => new Date(d + 'T00:00').toLocaleDateString('en-US',
 // fmtClock(unixSeconds) -> '2:05 PM' in Manila time
 export const fmtClock = (sec) => new Date(sec * 1000).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
 
+// clock.skew = (server time - this phone's time) in ms. loadCrowd() sets it from the server's clock,
+// so "now" is right even when the phone's own clock is wrong. 0 until the first server reply.
+export const clock = { skew: 0 };
+// nowDate() -> the current moment as a Date, corrected by clock.skew.
+export const nowDate = () => new Date(Date.now() + clock.skew);
+
 // todayStr() -> today's date in Manila as 'YYYY-MM-DD' ('en-CA' locale gives that format).
-export const todayStr = () => new Date().toLocaleDateString('en-CA', { timeZone: TZ });
+export const todayStr = () => nowDate().toLocaleDateString('en-CA', { timeZone: TZ });
 
 // dayNum('2026-12-03') -> number of days since 1 Jan 1970. Used to build 'absolute minutes'.
 export const dayNum = (d) => Math.floor(Date.parse(d + 'T00:00:00Z') / 864e5);
 
 // nowMin() -> the current minute of the day in Manila (0..1439), whatever the phone's own timezone is.
 export const nowMin = () => {
-  const parts = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date());
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }).formatToParts(nowDate());
   const get = (type) => +parts.find((p) => p.type === type).value;
   return (get('hour') % 24) * 60 + get('minute');
 };

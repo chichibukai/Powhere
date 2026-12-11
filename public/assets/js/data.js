@@ -5,7 +5,7 @@ import { indexEvents } from './events.js';
 import { S } from './state.js';
 import { renderTabs } from './tabs.js';
 import { renderFuture, renderToday } from './today.js';
-import { $, fmtClock, nowMin, store, todayStr } from './utils.js';
+import { $, clock, fmtClock, nowMin, store, todayStr } from './utils.js';
 
 // data.js — downloads the schedule from our server and re-renders the whole page.
 //
@@ -18,7 +18,7 @@ function showWarning(text) {
 
 // Warn if the server says the data is stale, or if it's older than STALE_AFTER_MIN minutes.
 function checkFreshness() {
-  const ageMin = (Date.now() / 1000 - S.updated) / 60;
+  const ageMin = ((Date.now() + clock.skew) / 1000 - S.updated) / 60;
   showWarning(S.stale || ageMin > STALE_AFTER_MIN
     ? `The schedule feed could not be refreshed. Showing data from ${fmtClock(S.updated)}, which may be outdated. Check official VECO announcements.`
     : '');

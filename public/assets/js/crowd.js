@@ -1,7 +1,7 @@
 import { draw } from './draw.js';
 import { classify, serverNow } from './events.js';
 import { S, paths } from './state.js';
-import { $, esc, fmtRange, postJson } from './utils.js';
+import { $, clock, esc, fmtRange, postJson } from './utils.js';
 
 // crowd.js — the 'Crowdsource' box: neighbors report "No power" / "Power is on" (unverified).
 // Reports go to /api/crowd and everyone sees reports from the last few hours.
@@ -53,6 +53,7 @@ export function loadCrowd() {
     .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then((j) => {
       S.crowdList = (Array.isArray(j.reports) ? j.reports : []).filter((r) => STATUS[r.status]);
+      if (j.now) clock.skew = j.now * 1000 - Date.now(); // sync the page clock to the server
       S.crowdNow = j.now || 0; S.crowdAt = Date.now(); S.crowdWindow = j.windowMin || 480;
       S.crowd = {};
       // Reports come newest first, so the first one seen for a barangay is its latest (last / lastStatus).
