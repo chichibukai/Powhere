@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!-- TEMPLATE for the main page. Do not open this directly: build.js fills in the double-curly-brace placeholders (CSS and JS links, the map SVG, the data feed link) and saves the result as public/index.html. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a6ed8">
+<title>Cebu City Brownout Tracker</title>
+<link rel="stylesheet" href="{{CSS}}">
+<script type="importmap">{{IMPORTMAP}}</script>
+</head>
+<body>
+<div class="wrap">
+  <!-- Title bar. The "sub" line under the title is filled in by draw.js. -->
+  <header class="top">
+    <div><h1>Cebu City Brownout Tracker</h1><div class="muted" id="sub">Loading…</div></div>
+    <div class="top-right">
+      <button type="button" class="btn" data-fb-open>Feedback</button>
+      <span class="pill">SCHEDULE</span>
+    </div>
+  </header>
+  <!-- Yellow warning bar, shown by data.js when the data may be outdated. -->
+  <div class="warn hidden" id="warn"></div>
+
+  <div class="grid">
+    <main>
+      <!-- Banner for "my barangay" (banner.js). Hidden until the person sets their barangay. -->
+      <div class="hero hidden" id="banner"></div>
+      <!-- Today card (today.js). -->
+      <section class="today" id="today">Loading today…</section>
+      <!-- Next brownouts list (today.js renderFuture). -->
+      <section class="card future" id="future"></section>
+      <!-- "Remind me 30 min before" button (banner.js). -->
+      <div id="reminder"></div>
+
+      <!-- Barangay search. Suggestions in the datalist are filled by map.js. -->
+      <input type="text" id="search" list="barangays" placeholder="Search your barangay…" autocomplete="off" enterkeyhint="search">
+      <datalist id="barangays"></datalist>
+
+      <!-- Row of date buttons (tabs.js), then the Live button and time slider (0 to 1439 = minute of the day). -->
+      <div class="days" id="days"></div>
+      <div class="timeline">
+        <button class="btn" id="liveBtn">Live</button>
+        <input type="range" id="slider" min="0" max="1439" step="1" aria-label="Time of day">
+        <span id="clock"></span>
+      </div>
+
+      <div class="legend">
+        <span><i style="background:var(--now)"></i>Confirmed brownout</span>
+        <span><i style="background:var(--crowd)"></i>Reported by neighbors (unverified)</span>
+        <span><i style="background:var(--pw)"></i>No confirmed outage</span>
+      </div>
+
+      <!-- The Cebu City map. Each barangay is a path with data-n set to its name; map.js makes them clickable and draw.js colors them. -->
+      <div class="map">
+        <div class="zoom">
+          <button id="zoomIn" aria-label="Zoom in">+</button>
+          <button id="zoomOut" aria-label="Zoom out">−</button>
+        </div>
+        <div class="map-scroll">{{SVG}}</div>
+      </div>
+
+      <p class="note">This page shows published schedules, not live power status. Only confirmed brownouts are shown, and green means no confirmed outage is listed, not that power is guaranteed. VECO has said its schedules can change with grid conditions, so check its official announcements before relying on this page.</p>
+      <p class="note">Source: schedules published by <a href="https://www.visayanelectric.com" target="_blank" rel="noopener">Visayan Electric (VECO)</a>, delivered through <a href="{{API}}" target="_blank" rel="noopener">this data feed</a>.</p>
+    </main>
+
+    <!-- Right column (stacks below on phones): selected-barangay panel (panel.js), unplaced areas (draw.js), crowd reports (crowd.js), rating card (feedback.js). -->
+    <aside class="side">
+      <div class="card" id="panel">Tap a barangay to see its schedule.</div>
+      <div class="card" id="orphans" style="display:none"></div>
+      <div class="card" id="crowd"></div>
+      <div class="card" id="fbCard">
+        <b>Rate this prototype</b>
+        <div class="muted" id="fbCardNote">How was your experience? Tap to give 1 to 5 stars.</div>
+        <button type="button" class="btn a" data-fb-open style="margin-top:10px">Rate the app</button>
+      </div>
+    </aside>
+  </div>
+</div>
+<!-- Hover tooltip (map.js) and the rating popup (feedback.js). -->
+<div id="tip"></div>
+<dialog id="fbDialog" aria-label="Prototype feedback"></dialog>
+
+<!-- Starts the app. app.js imports all the other JS files. -->
+<script type="module" src="{{APP_JS}}"></script>
+</body>
+</html>
