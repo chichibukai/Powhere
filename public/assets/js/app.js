@@ -10,11 +10,12 @@
 //   draw.js     colors the map + updates the header line for the chosen day & time
 //   map.js      map clicks, hover tooltip, zoom
 //   panel.js    side panel for the selected barangay
-//   banner.js   big top banner + 30-min reminder notifications for "my barangay"
+//   banner.js   big top banner + 'brownout started' notification for "my barangay"
 //   today.js    "Today" card and "Next brownouts" list
 //   tabs.js     the row of date buttons
 //   crowd.js    crowdsourced "No power / Power is on" reports
 //   feedback.js "Rate this app" popup
+import { renderBanner } from './banner.js';
 import { initCrowd, loadCrowd } from './crowd.js';
 import { load } from './data.js';
 import { draw } from './draw.js';
@@ -51,6 +52,7 @@ function tick() {
   const m = nowMin();
   if (m === lastMin) return;
   lastMin = m;
+  renderBanner(); // also sends the 'brownout started' notification right on time
   if (!S.live) return;
   if (S.day !== todayStr()) { S.day = todayStr(); load(); return; }
   $('slider').value = m;

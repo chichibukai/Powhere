@@ -14,13 +14,13 @@ import { store } from './utils.js';
 //   stale       true if the server could only give an old cached copy
 //   crowd...    crowdsourced reports (see crowd.js)
 //   mine        the person's saved "my barangay" key (kept in localStorage)
-//   remind      true if the 30-minute reminder is turned on (kept in localStorage)
-//   notified    which events already sent a notification, so we don't repeat it
+//   remind      true if the "notify me when the brownout starts" button is on (kept in localStorage)
+//   notified    which events already sent a notification, so we don't repeat it (kept in localStorage)
 export const S = {
   events: [], dates: [], day: null, sel: null, live: true, zoom: 1, hasToday: true,
   updated: 0, stale: false,
   crowd: {}, crowdList: [], crowdNow: 0, crowdAt: 0, crowdWindow: 480, crowdErr: false,
-  mine: store.get('mine'), remind: store.get('remind') === '1', notified: {},
+  mine: store.get('mine'), remind: store.get('remind') === '1', notified: (() => { try { return Object.fromEntries(JSON.parse(store.get('notified') || '[]').map((k) => [k, true])); } catch { return {}; } })(),
 };
 
 // paths: barangay map key -> its <path> shape in the SVG map. Filled by map.js initMap().
