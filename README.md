@@ -84,6 +84,7 @@ The code uses a lot of short names. Here's what they mean:
 - **New evaluation round** → change `EVAL_ROUND` / `EVAL_LABEL` in `config.js`.
 - **Change colors** → CSS variables at the top of `style.css` (`--now`, `--pw`, …).
 - **Reports needed before a barangay turns yellow** → `CROWD_MIN` in `config.js`.
+- **How yellow works** → any crowd report ("No power" or "Power is on") in the last 3 h turns the barangay yellow, on today's view (also when the feed has nothing for today). A confirmed brownout happening right now (red) still wins; an *upcoming* scheduled one (`next`) does not. Logic is in `crowdFlag()` (`events.js`) and `draw.js`.
 - **Change how long crowd reports show** → `WINDOW_SEC` in `api/crowd.js`.
 
 ## Environment variables (set in Vercel)

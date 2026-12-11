@@ -32,13 +32,16 @@ export function draw() {
   });
 
   // Paint every barangay. The 'class' = its original color class + status + ' sel' if selected.
-  // yellow = crowd reports only, no confirmed brownout
+  // Color priority:
+  //   red    = confirmed brownout happening at the shown time ('on')  -> always wins
+  //   yellow = neighbors reported it (crowdsourced, unverified)       -> beats 'next' (upcoming, not started yet)
+  //   red    = confirmed brownout coming up ('next')
+  //   green  = nothing
   let affected = 0, crowded = 0;
   Object.keys(paths).forEach((k) => {
     const best = bestClass(view.status[k] || []);
-    const confirmed = best === 'on' || best === 'next';
-    if (confirmed) affected++;
-    const yellow = !confirmed && crowdFlag(k);
+    if (best === 'on' || best === 'next') affected++;
+    const yellow = best !== 'on' && crowdFlag(k);
     if (yellow) crowded++;
     paths[k].setAttribute('class', `${paths[k].dataset.c} ${best}${yellow ? ' crowd' : ''}${k === S.sel ? ' sel' : ''}`);
   });

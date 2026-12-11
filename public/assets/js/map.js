@@ -19,10 +19,12 @@ function showTip(ev, k) {
   const top = (view.status[k] || []).slice().sort((a, b) => RANK[b.c] - RANK[a.c])[0];
   const tip = $('tip');
   const dot = (c) => `<i style="background:${c}"></i>`;
-  tip.innerHTML = `<b>${esc(paths[k].dataset.n)}</b>` + (top
-    ? `${dot(COLOR[top.c])}${LABEL[top.c]} · ${fmtRange(top.e)}`
-    : crowdFlag(k) ? `${dot('var(--crowd)')}Reported by neighbors · unverified`
-    : `${dot(COLOR[''])}${LABEL['']}`);
+  // Yellow shows unless a confirmed brownout is happening at the shown time (same rule as draw.js).
+  const crowd = crowdFlag(k) && !(top && top.c === 'on');
+  const cnt = S.crowd[k] || { off: 0, on: 0 };
+  const crowdLine = crowd ? `${dot('var(--crowd)')}Reported by neighbors · unverified (${cnt.off} no power, ${cnt.on} power on)` : '';
+  const schedLine = top ? `${dot(COLOR[top.c])}${LABEL[top.c]} · ${fmtRange(top.e)}` : (crowd ? '' : `${dot(COLOR[''])}${LABEL['']}`);
+  tip.innerHTML = `<b>${esc(paths[k].dataset.n)}</b>` + (crowdLine ? `<div>${crowdLine}</div>` : '') + (schedLine ? `<div>${schedLine}</div>` : '');
   tip.style.left = Math.max(90, Math.min(innerWidth - 90, ev.clientX)) + 'px';
   tip.style.top = Math.max(60, ev.clientY) + 'px';
   tip.className = 'show';

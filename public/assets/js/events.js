@@ -24,11 +24,14 @@ export const classify = (e, T) => {
 // bestClass([{c:'done'},{c:'on'}]) -> 'on'. Picks the most important status using RANK in config.js.
 export const bestClass = (list) => list.reduce((b, x) => (RANK[x.c] > RANK[b] ? x.c : b), '');
 
-// crowdFlag(k) -> true if barangay k has enough crowd reports (any status).
-// Today only, since reports are about right now.
+// crowdFlag(k) -> true if barangay k has enough crowd reports (any status: "No power" OR "Power is on").
+// Reports are about RIGHT NOW, so it only applies when the person is looking at today. It ALSO applies
+// when the feed has nothing for today (S.hasToday = false) and the map falls back to another date,
+// otherwise the yellow would never show on days without a listed brownout.
 export const crowdFlag = (k) => {
   const c = S.crowd[k];
-  return !!c && S.day === todayStr() && c.off + c.on >= CROWD_MIN;
+  const viewingNow = S.day === todayStr() || !S.hasToday;
+  return !!c && viewingNow && c.off + c.on >= CROWD_MIN;
 };
 
 // touchesDay(e, '2026-12-03') -> true if ANY part of the event falls on that date.
