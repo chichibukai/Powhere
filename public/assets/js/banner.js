@@ -1,7 +1,7 @@
 import { ALERT_WITHIN_MIN, PREPARE_MSG } from './config.js';
 import { isActive } from './events.js';
 import { S, paths } from './state.js';
-import { $, fmt, fmtDate, fmtRange, nowAbs } from './utils.js';
+import { $, dayNum, fmt, fmtDate, fmtMin, fmtRange, nowAbs, sliderMin } from './utils.js';
 
 // banner.js — the big banner for the person's own barangay (S.mine), plus the browser tab title.
 const BASE_TITLE = document.title;
@@ -24,7 +24,8 @@ export function renderBanner() {
     return;
   }
 
-  const T = nowAbs();
+  // Use the SAME time as the map and panel (chosen day + slider time). When Live is on this equals the real time now.
+  const T = S.day ? dayNum(S.day) * 1440 + sliderMin() : nowAbs();
   let cur = null, next = null;
   S.events.forEach((e) => {
     if (!e._k.includes(S.mine)) return;
@@ -52,6 +53,12 @@ export function renderBanner() {
   } else {
     // Nothing scheduled, or the brownout already ended.
     banner.textContent = `${name}: no confirmed brownout listed`;
+  }
+  // If the person is looking at another time (not the real time now), say so.
+  if (T !== nowAbs()) {
+    const note = document.createElement('div');
+    note.className = 'muted'; note.textContent = `Showing ${fmtDate(S.day)}, ${fmtMin(sliderMin())} (not live)`;
+    banner.appendChild(note);
   }
   document.title = title;
 }
