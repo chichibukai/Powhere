@@ -1,7 +1,7 @@
 import { ALERT_WITHIN_MIN, PREPARE_MSG } from './config.js';
 import { isActive } from './events.js';
 import { S, paths } from './state.js';
-import { $, dayNum, fmt, fmtDate, fmtMin, fmtRange, nowAbs, sliderMin } from './utils.js';
+import { $, dayNum, fmt, fmtDate, fmtRange, nowAbs, sliderMin } from './utils.js';
 
 // banner.js — the big banner for the person's own barangay (S.mine), plus the browser tab title.
 const BASE_TITLE = document.title;
@@ -40,7 +40,7 @@ export function renderBanner() {
 
   if (cur) {
     // Brownout is happening right now in the person's barangay.
-    banner.textContent = `⚠ Your barangay (${name}) is under brownout now, until ${cur.type === 'emergency' ? 'about ' : ''}${fmt(cur.end)}${cur.type === 'emergency' ? ' (estimated)' : ` (${cur._f - T} min left)`}`;
+    banner.textContent = `⚠ Brownout now: ${name}, until ${cur.type === 'emergency' ? 'about ' : ''}${fmt(cur.end)}${cur.type === 'emergency' ? ' (estimated)' : ` (${cur._f - T} min left)`}`;
     title = `⚠ Brownout now · ${name}`;
   } else if (next) {
     // A brownout is scheduled for later: tell the person to prepare.
@@ -53,12 +53,6 @@ export function renderBanner() {
   } else {
     // Nothing scheduled, or the brownout already ended.
     banner.textContent = `${name}: no confirmed brownout listed`;
-  }
-  // If the person is looking at another time (not the real time now), say so.
-  if (T !== nowAbs()) {
-    const note = document.createElement('div');
-    note.className = 'muted'; note.textContent = `Showing ${fmtDate(S.day)}, ${fmtMin(sliderMin())} (not live)`;
-    banner.appendChild(note);
   }
   document.title = title;
 }
