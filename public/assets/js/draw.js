@@ -1,3 +1,4 @@
+import { renderBanner } from './banner.js';
 import { COLOR, RANK } from './config.js';
 import { bestClass, classify, crowdFlag, touchesDay } from './events.js';
 import { renderCrowd } from './crowd.js';
@@ -55,6 +56,7 @@ export function draw() {
 
   renderOrphans(orphans);
   renderPanel();
+  renderBanner();
   renderCrowd();
 }
 
