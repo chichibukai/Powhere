@@ -4,6 +4,9 @@ export const TZ  = 'Asia/Manila';
 // Extra tip shown for rotational brownouts.
 export const MSG = 'Please charge your things first before the rotational brownout will occur.';
 
+// Shown in the banner when a brownout is coming up for the person's barangay.
+export const PREPARE_MSG = 'Please prepare what you need: charge your phone, power bank, lights and other devices, and store water if needed.';
+
 // The feed and the map sometimes spell barangays differently.
 // Left side = feed name (normalized), right side = the map's key. e.g. 'toong' in the feed is 'toongpardo' on the map.
 // Add a line here if a barangay shows up under "Listed, but not placed on the map".
