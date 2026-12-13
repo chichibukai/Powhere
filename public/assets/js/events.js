@@ -51,10 +51,15 @@ export const futureOf = (pred) => S.events
   .filter((e) => e.date > todayStr() && pred(e))
   .sort((a, b) => a._s - b._s);
 
+// statusLabel('on') -> 'Brownout now' only when the map shows the REAL current time (Live + today).
+// If the person moved the slider or is looking at another date, 'on' says 'Brownout at this time'
+// so it is not confused with the banner, which always uses the real clock.
+export const statusLabel = (c) => (c === 'on' && !(S.live && S.day === todayStr()) ? 'Brownout at this time' : LABEL[c]);
+
 // tagHtml(e, T) -> the little colored status label HTML, e.g. 'Brownout now'.
 export const tagHtml = (e, T) => {
   const c = classify(e, T);
-  return `<span class="tag" style="background:${COLOR[c]}">${LABEL[c]}</span>`;
+  return `<span class="tag" style="background:${COLOR[c]}">${statusLabel(c)}</span>`;
 };
 
 // mapKey('To-ong', 'Cebu City') -> 'toongpardo', or null if the area isn't on our map.
