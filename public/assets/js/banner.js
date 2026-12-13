@@ -1,4 +1,4 @@
-import { ALERT_WITHIN_MIN, MSG } from './config.js';
+import { ALERT_WITHIN_MIN, PREPARE_MSG } from './config.js';
 import { isActive } from './events.js';
 import { S, paths } from './state.js';
 import { $, fmt, fmtDate, fmtRange, nowAbs } from './utils.js';
@@ -38,18 +38,19 @@ export function renderBanner() {
   let title = BASE_TITLE;
 
   if (cur) {
-    banner.textContent = `⚠ ${name}: confirmed brownout NOW until ${cur.type === 'emergency' ? 'about ' : ''}${fmt(cur.end)}${cur.type === 'emergency' ? ' (estimated)' : ` (${cur._f - T} min left)`}`;
+    // Brownout is happening right now in the person's barangay.
+    banner.textContent = `⚠ Your barangay (${name}) is under brownout now, until ${cur.type === 'emergency' ? 'about ' : ''}${fmt(cur.end)}${cur.type === 'emergency' ? ' (estimated)' : ` (${cur._f - T} min left)`}`;
     title = `⚠ Brownout now · ${name}`;
   } else if (next) {
+    // A brownout is scheduled for later: tell the person to prepare.
     const d = next._s - T;
-    banner.textContent = `${soon ? '⚠ ' : ''}${name}: confirmed brownout in ${untilText(d)} (${fmtDate(next.date)}, ${fmtRange(next)})`;
+    banner.textContent = `${soon ? '⚠ ' : ''}Upcoming: Brownout in ${name} in ${untilText(d)} (${fmtDate(next.date)}, ${fmtRange(next)})`;
+    const note = document.createElement('div');
+    note.className = 'muted'; note.textContent = PREPARE_MSG;
+    banner.appendChild(note);
     if (soon) title = `⚠ Brownout in ${untilText(d)} · ${name}`;
-    if (next.type === 'rotational') {
-      const note = document.createElement('div');
-      note.className = 'muted'; note.textContent = MSG;
-      banner.appendChild(note);
-    }
   } else {
+    // Nothing scheduled, or the brownout already ended.
     banner.textContent = `${name}: no confirmed brownout listed`;
   }
   document.title = title;
