@@ -1,7 +1,7 @@
 import { renderBanner } from './banner.js';
-import { COLOR, LABEL, MSG } from './config.js';
+import { COLOR, MSG } from './config.js';
 import { draw } from './draw.js';
-import { futureOf, tagHtml, touchesDay } from './events.js';
+import { futureOf, statusLabel, tagHtml, touchesDay } from './events.js';
 import { S, paths, view } from './state.js';
 import { renderFuture, renderToday } from './today.js';
 import { $, esc, fmtDate, fmtRange, store } from './utils.js';
@@ -37,7 +37,7 @@ export function renderPanel() {
         <div class="muted">${esc(e.type)} · ${esc(e.title)}</div>
         ${c === 'next' && e.type === 'rotational' ? `<div class="muted">${MSG}</div>` : ''}
       </div>
-      <span class="badge" style="background:${COLOR[c]}">${LABEL[c]}</span>
+      <span class="badge" style="background:${COLOR[c]}">${statusLabel(c)}</span>
     </div>`).join('');
 
   panel.innerHTML = `
