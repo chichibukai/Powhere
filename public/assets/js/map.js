@@ -1,6 +1,6 @@
 import { COLOR, LABEL, RANK } from './config.js';
 import { draw } from './draw.js';
-import { crowdFlag } from './events.js';
+import { crowdFlag, statusLabel } from './events.js';
 import { S, paths, view } from './state.js';
 import { $, esc, fmtRange, norm } from './utils.js';
 
@@ -23,7 +23,7 @@ function showTip(ev, k) {
   const crowd = crowdFlag(k) && !(top && top.c === 'on');
   const cnt = S.crowd[k] || { off: 0, on: 0 };
   const crowdLine = crowd ? `${dot('var(--crowd)')}Reported by neighbors · unverified (${cnt.off} no power, ${cnt.on} power on)` : '';
-  const schedLine = top ? `${dot(COLOR[top.c])}${LABEL[top.c]} · ${fmtRange(top.e)}` : (crowd ? '' : `${dot(COLOR[''])}${LABEL['']}`);
+  const schedLine = top ? `${dot(COLOR[top.c])}${statusLabel(top.c)} · ${fmtRange(top.e)}` : (crowd ? '' : `${dot(COLOR[''])}${LABEL['']}`);
   tip.innerHTML = `<b>${esc(paths[k].dataset.n)}</b>` + (crowdLine ? `<div>${crowdLine}</div>` : '') + (schedLine ? `<div>${schedLine}</div>` : '');
   tip.style.left = Math.max(90, Math.min(innerWidth - 90, ev.clientX)) + 'px';
   tip.style.top = Math.max(60, ev.clientY) + 'px';
