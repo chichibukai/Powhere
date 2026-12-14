@@ -7,16 +7,12 @@ import { renderTabs } from './tabs.js';
 import { renderFuture, renderToday } from './today.js';
 import { $, clock, fmtClock, nowMin, store, todayStr } from './utils.js';
 
-// data.js — downloads the schedule from our server and re-renders the whole page.
-//
-// showWarning(text) -> shows the yellow warning bar, or hides it when text is empty.
 function showWarning(text) {
   const el = $('warn');
   el.textContent = text || '';
   el.classList.toggle('hidden', !text);
 }
 
-// Warn if the server says the data is stale, or if it's older than STALE_AFTER_MIN minutes.
 function checkFreshness() {
   const ageMin = ((Date.now() + clock.skew) / 1000 - S.updated) / 60;
   showWarning(S.stale || ageMin > STALE_AFTER_MIN
@@ -24,12 +20,6 @@ function checkFreshness() {
     : '');
 }
 
-// load() -> GET /api/outages, then:
-//   - save events into S and compute their time fields (indexEvents)
-//   - pick which day to show: keep the current day if it still exists, else today, else the latest date
-//   - keep the slider on "now" in live mode; if not today, park it at 12:00 PM (720)
-//   - redraw everything
-// If the download fails: keep showing the old data with a warning (or an error if there's none).
 export function load() {
   fetch('api/outages', { cache: 'no-store' })
     .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })

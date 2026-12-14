@@ -120,11 +120,9 @@ svg path.sel  { stroke: var(--acc); stroke-width: 3.2; stroke-dasharray: none; }
 @media (max-width: 480px) { h1 { font-size: 1.05rem; } .today .head { font-size: 1.2rem; } .card { padding: 12px; } }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 
-/* header feedback button */
 .top-right { display: flex; align-items: center; gap: 8px; }
 .top-right .btn { min-height: 34px; padding: 4px 12px; font-size: .78rem; }
 
-/* crowdsource card */
 #crowd { scroll-margin-top: 12px; }
 .crowd-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .badge-soft { font-size: .68rem; font-weight: 700; padding: 3px 7px; border-radius: 4px; border: 1px solid var(--next); color: var(--next); }
@@ -145,7 +143,6 @@ svg path.sel  { stroke: var(--acc); stroke-width: 3.2; stroke-dasharray: none; }
 .crowd-msg.ok { color: var(--pw); }
 .crowd-msg.err { color: var(--now); }
 
-/* feedback dialog */
 #fbDialog { width: min(520px, calc(100vw - 24px)); max-height: calc(100vh - 24px); padding: 0; border: 1px solid var(--bd); border-radius: 12px; background: var(--bg); color: var(--tx); }
 #fbDialog::backdrop { background: rgba(0, 0, 0, .5); }
 .dlg { padding: 16px; max-height: calc(100vh - 26px); overflow-y: auto; }
@@ -157,7 +154,6 @@ svg path.sel  { stroke: var(--acc); stroke-width: 3.2; stroke-dasharray: none; }
 .star { width: 56px; height: 56px; border: 0; border-radius: 12px; background: none; font-size: 2.3rem; line-height: 1; cursor: pointer; touch-action: manipulation; opacity: .6; filter: grayscale(.6); transition: transform .1s; }
 .star.on { opacity: 1; filter: none; transform: scale(1.2); background: var(--bd); }
 
-/* crowd feed: visible to everyone, scrolls after a few rows */
 .crowd-feed { max-height: 360px; overflow-y: auto; overscroll-behavior: contain; }
 .crowd-feed .item { display: block; }
 .crowd-feed .item.here { background: rgba(127,127,127,.08); }

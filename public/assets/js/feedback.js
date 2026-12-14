@@ -1,12 +1,9 @@
 import { EVAL_LABEL, EVAL_ROUND } from './config.js';
 import { $, esc, postJson, store } from './utils.js';
 
-// feedback.js — the "Rate this app" popup (5 faces = 1 to 5 stars), sent to /api/feedback.
-// DONE_KEY: localStorage key remembering that this device already rated in this round.
 const DONE_KEY = 'fb_' + EVAL_ROUND;
 const FACES = [['😡', 'Bad'], ['😕', 'Poor'], ['😐', 'Okay'], ['😊', 'Good'], ['🤩', 'Great']];
 
-// Build and open the popup (<dialog>). Older browsers without showModal just get the 'open' attribute.
 function openFeedback() {
   const dlg = $('fbDialog');
   dlg.innerHTML = `<div class="dlg" style="text-align:center">
@@ -27,14 +24,12 @@ function closeFeedback() {
   dlg.close ? dlg.close() : dlg.removeAttribute('open');
 }
 
-// paint(n) -> highlight face number n (0 = none) and show its word.
 function paint(n) {
   document.querySelectorAll('#fbDialog .star').forEach((s) => s.classList.toggle('on', +s.dataset.v === n));
   $('fbWord').textContent = n ? FACES[n - 1][1] : 'Tap one to send';
 }
 
 let sending = false;
-// send(stars) -> post the rating. On error, show a message and let the person try again.
 function send(stars) {
   if (sending) return;
   sending = true; paint(stars);
@@ -49,7 +44,6 @@ function send(stars) {
     });
 }
 
-// After a successful send: remember it, update the side card, show a thank-you screen.
 function done() {
   sending = false;
   store.set(DONE_KEY, '1');
@@ -65,8 +59,6 @@ function markDone() {
   if (note && store.get(DONE_KEY)) note.textContent = 'Thanks for rating! You can rate again anytime.';
 }
 
-// One-time setup: every [data-fb-open] button opens the popup; clicking a face sends it;
-// clicking outside the popup or on ✕ closes it; hovering previews a face.
 export function initFeedback() {
   document.querySelectorAll('[data-fb-open]').forEach((b) => { b.onclick = openFeedback; });
   markDone();

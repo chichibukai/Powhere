@@ -2,8 +2,6 @@ import { draw } from './draw.js';
 import { S } from './state.js';
 import { $, fmtDate, nowMin, todayStr } from './utils.js';
 
-// tabs.js — the row of date buttons above the map.
-// renderTabs(dates) -> one button per date, highlights the shown day and scrolls it into view.
 export function renderTabs(dates) {
   const box = $('days'), today = todayStr();
   box.innerHTML = '';
@@ -17,7 +15,6 @@ export function renderTabs(dates) {
   });
 }
 
-// goDay('2026-12-03') -> show that date. Today = live clock; any other day = slider at 12:00 PM.
 export function goDay(d) {
   S.day = d; S.live = d === todayStr();
   $('slider').value = S.live ? nowMin() : 720;

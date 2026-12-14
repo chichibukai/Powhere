@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<!-- TEMPLATE for the main page. Do not open this directly: build.js fills in the double-curly-brace placeholders (CSS and JS links, the map SVG, the data feed link) and saves the result as public/index.html. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -11,7 +10,6 @@
 </head>
 <body>
 <div class="wrap">
-  <!-- Title bar. The "sub" line under the title is filled in by draw.js. -->
   <header class="top">
     <div><h1>Powhere</h1><div class="muted" id="sub">Loading…</div></div>
     <div class="top-right">
@@ -19,23 +17,17 @@
       <span class="pill">SCHEDULE</span>
     </div>
   </header>
-  <!-- Yellow warning bar, shown by data.js when the data may be outdated. -->
   <div class="warn hidden" id="warn"></div>
 
   <div class="grid">
     <main>
-      <!-- Banner for "my barangay" (banner.js). Hidden until the person sets their barangay. -->
       <div class="hero hidden" id="banner"></div>
-      <!-- Today card (today.js). -->
       <section class="today" id="today">Loading today…</section>
-      <!-- Next brownouts list (today.js renderFuture). -->
       <section class="card future" id="future"></section>
 
-      <!-- Barangay search. Suggestions in the datalist are filled by map.js. -->
       <input type="text" id="search" list="barangays" placeholder="Search your barangay…" autocomplete="off" enterkeyhint="search">
       <datalist id="barangays"></datalist>
 
-      <!-- Row of date buttons (tabs.js), then the Live button and time slider (0 to 1439 = minute of the day). -->
       <div class="days" id="days"></div>
       <div class="timeline">
         <button class="btn" id="liveBtn">Live</button>
@@ -49,7 +41,6 @@
         <span><i style="background:var(--pw)"></i>No confirmed outage</span>
       </div>
 
-      <!-- The Cebu City map. Each barangay is a path with data-n set to its name; map.js makes them clickable and draw.js colors them. -->
       <div class="map">
         <div class="zoom">
           <button id="zoomIn" aria-label="Zoom in">+</button>
@@ -62,7 +53,6 @@
       <p class="note">Source: schedules published by <a href="https://www.visayanelectric.com" target="_blank" rel="noopener">Visayan Electric (VECO)</a>, delivered through <a href="{{API}}" target="_blank" rel="noopener">this data feed</a>.</p>
     </main>
 
-    <!-- Right column (stacks below on phones): selected-barangay panel (panel.js), unplaced areas (draw.js), crowd reports (crowd.js), rating card (feedback.js). -->
     <aside class="side">
       <div class="card" id="panel">Tap a barangay to see its schedule.</div>
       <div class="card" id="orphans" style="display:none"></div>
@@ -75,11 +65,9 @@
     </aside>
   </div>
 </div>
-<!-- Hover tooltip (map.js) and the rating popup (feedback.js). -->
 <div id="tip"></div>
 <dialog id="fbDialog" aria-label="Prototype feedback"></dialog>
 
-<!-- Starts the app. app.js imports all the other JS files. -->
 <script type="module" src="{{APP_JS}}"></script>
 </body>
 </html>

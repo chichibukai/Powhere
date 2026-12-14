@@ -3,32 +3,19 @@ import { classify, serverNow } from './events.js';
 import { S, paths } from './state.js';
 import { $, clock, esc, fmtRange, postJson } from './utils.js';
 
-// crowd.js — the 'Crowdsource' box: neighbors report "No power" / "Power is on" (unverified).
-// Reports go to /api/crowd and everyone sees reports from the last few hours.
-//
-// STATUS: report type -> [icon, label]
 const STATUS = { off: ['🔌', 'No power'], on: ['💡', 'Power is on'] };
 
-// Local variables for this box:
-//   draft      text typed in the note field (kept when the box re-renders)
-//   msg        the last success/error message shown
-//   busy       true while a report is being sent (disables buttons)
-//   lastSig    fingerprint of the last render, to skip re-rendering when nothing changed
-//   lastTarget which barangay the box was last showing
 let draft = '', msg = null, busy = false, lastSig = '', lastTarget;
 
-const nowSec = serverNow; // see events.js
+const nowSec = serverNow;
 
-// ago(ts) -> 'just now', '12 min ago' or '1h 5m ago'
 const ago = (ts) => {
   const m = Math.max(0, Math.floor((nowSec() - ts) / 60));
   return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : `${Math.floor(m / 60)}h ${m % 60}m ago`;
 };
 
-// Where the report was placed + what the official schedule said for that barangay at that moment.
-// Note: 480 = 8 hours in minutes, converting UTC to Manila time.
 function footer(r) {
-  const T = Math.floor(r.ts / 60) + 480; // Manila (UTC+8) minutes
+  const T = Math.floor(r.ts / 60) + 480;
   const day = new Date(r.ts * 1000 + 8 * 3600e3).toISOString().slice(0, 10);
   const hit = S.events.find((e) => (e._k || []).includes(r.key) && classify(e, T) === 'on');
   const soon = !hit && S.events.find((e) => (e._k || []).includes(r.key) && e.date === day && classify(e, T) === 'next');
@@ -38,7 +25,6 @@ function footer(r) {
   return `<div class="crowd-foot">📍 Placed in <b>${esc(r.name)}</b> · ${verdict}</div>`;
 }
 
-// One-time setup: remember the typed note, and send a report when a status button is clicked.
 export function initCrowd() {
   const box = $('crowd');
   box.oninput = (ev) => { if (ev.target.id === 'crowdNote') draft = ev.target.value; };
@@ -46,28 +32,24 @@ export function initCrowd() {
   renderCrowd();
 }
 
-// loadCrowd() -> GET /api/crowd, save reports in S, count them per barangay
-// (S.crowd.lahug = { off: 3, on: 1, last: <ts>, lastStatus: 'off' }), then redraw.
 export function loadCrowd() {
   fetch('api/crowd', { cache: 'no-store' })
     .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then((j) => {
       S.crowdList = (Array.isArray(j.reports) ? j.reports : []).filter((r) => STATUS[r.status]);
-      if (j.now) clock.skew = j.now * 1000 - Date.now(); // sync the page clock to the server
+      if (j.now) clock.skew = j.now * 1000 - Date.now();
       S.crowdNow = j.now || 0; S.crowdAt = Date.now(); S.crowdWindow = j.windowMin || 480;
       S.crowd = {};
-      // Reports come newest first, so the first one seen for a barangay is its latest (last / lastStatus).
       S.crowdList.forEach((r) => {
         const c = (S.crowd[r.key] = S.crowd[r.key] || { off: 0, on: 0, last: r.ts, lastStatus: r.status });
         c[r.status]++;
       });
       S.crowdErr = false;
-      draw(); // refreshes map outlines + this card
+      draw();
     })
     .catch(() => { S.crowdErr = true; lastSig = ''; renderCrowd(); });
 }
 
-// send('off' | 'on') -> post a report for the selected barangay (or 'my barangay' if none is selected).
 function send(status) {
   const k = S.sel || S.mine;
   if (!k || !paths[k] || busy) return;
@@ -82,7 +64,6 @@ function send(status) {
     .finally(() => { busy = false; lastSig = ''; renderCrowd(); });
 }
 
-// renderCrowd() -> builds the box's HTML. The barangay it reports for = selected one, else 'my barangay'.
 export function renderCrowd() {
   const box = $('crowd');
   if (!box) return;
@@ -90,15 +71,13 @@ export function renderCrowd() {
   const target = k && paths[k] ? k : null;
   if (target !== lastTarget) { lastTarget = target; msg = null; draft = ''; lastSig = ''; }
 
-  // Only rebuild when something changed (draw() runs constantly while the slider moves),
-  // and never while the person is typing a note.
   const sig = [target, S.crowdAt, msg && msg.type, busy, S.crowdErr, Math.floor(Date.now() / 60000)].join('|');
   if (sig === lastSig || document.activeElement === $('crowdNote')) return;
   lastSig = sig;
 
   const hrs = Math.round(S.crowdWindow / 60);
   const c = target ? (S.crowd[target] || { off: 0, on: 0 }) : null;
-  const list = S.crowdList.slice(0, 50); // everyone sees every recent report
+  const list = S.crowdList.slice(0, 50);
   const dis = busy ? ' disabled' : '';
 
   const rows = list.map((r) => `

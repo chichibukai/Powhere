@@ -1,41 +1,33 @@
 <!DOCTYPE html>
-<!-- TEMPLATE for the main page. Do not open this directly: build.js fills in the double-curly-brace placeholders (CSS and JS links, the map SVG, the data feed link) and saves the result as public/index.html. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1a6ed8">
-<title>Cebu City Brownout Tracker</title>
-<link rel="stylesheet" href="/assets/style.css?v=34ef936b">
-<script type="importmap">{"imports":{"/assets/js/app.js":"/assets/js/app.js?v=d8683157","/assets/js/banner.js":"/assets/js/banner.js?v=0b107471","/assets/js/config.js":"/assets/js/config.js?v=b8e276a9","/assets/js/crowd.js":"/assets/js/crowd.js?v=451d629c","/assets/js/data.js":"/assets/js/data.js?v=094b825a","/assets/js/draw.js":"/assets/js/draw.js?v=ec68ecd4","/assets/js/events.js":"/assets/js/events.js?v=d4e2ac25","/assets/js/feedback.js":"/assets/js/feedback.js?v=582cf26f","/assets/js/map.js":"/assets/js/map.js?v=9bdd45a9","/assets/js/panel.js":"/assets/js/panel.js?v=ca867ca5","/assets/js/state.js":"/assets/js/state.js?v=2f0aa552","/assets/js/tabs.js":"/assets/js/tabs.js?v=792e2910","/assets/js/today.js":"/assets/js/today.js?v=16acb3d3","/assets/js/utils.js":"/assets/js/utils.js?v=f86e3f69"}}</script>
+<title>Powhere</title>
+<link rel="stylesheet" href="/assets/style.css?v=d14c3842">
+<script type="importmap">{"imports":{"/assets/js/app.js":"/assets/js/app.js?v=bf9cf411","/assets/js/banner.js":"/assets/js/banner.js?v=e6be31dd","/assets/js/config.js":"/assets/js/config.js?v=8467c0f2","/assets/js/crowd.js":"/assets/js/crowd.js?v=f59be04a","/assets/js/data.js":"/assets/js/data.js?v=106b3a27","/assets/js/draw.js":"/assets/js/draw.js?v=6750932d","/assets/js/events.js":"/assets/js/events.js?v=80678946","/assets/js/feedback.js":"/assets/js/feedback.js?v=dc0bd20d","/assets/js/map.js":"/assets/js/map.js?v=f19374e2","/assets/js/panel.js":"/assets/js/panel.js?v=f529ddcf","/assets/js/state.js":"/assets/js/state.js?v=d69b54d2","/assets/js/tabs.js":"/assets/js/tabs.js?v=c54996b6","/assets/js/today.js":"/assets/js/today.js?v=b0ed5a88","/assets/js/utils.js":"/assets/js/utils.js?v=77a413b4"}}</script>
 </head>
 <body>
 <div class="wrap">
-  <!-- Title bar. The "sub" line under the title is filled in by draw.js. -->
   <header class="top">
-    <div><h1>Cebu City Brownout Tracker</h1><div class="muted" id="sub">Loading…</div></div>
+    <div><h1>Powhere</h1><div class="muted" id="sub">Loading…</div></div>
     <div class="top-right">
       <button type="button" class="btn" data-fb-open>Feedback</button>
       <span class="pill">SCHEDULE</span>
     </div>
   </header>
-  <!-- Yellow warning bar, shown by data.js when the data may be outdated. -->
   <div class="warn hidden" id="warn"></div>
 
   <div class="grid">
     <main>
-      <!-- Banner for "my barangay" (banner.js). Hidden until the person sets their barangay. -->
       <div class="hero hidden" id="banner"></div>
-      <!-- Today card (today.js). -->
       <section class="today" id="today">Loading today…</section>
-      <!-- Next brownouts list (today.js renderFuture). -->
       <section class="card future" id="future"></section>
 
-      <!-- Barangay search. Suggestions in the datalist are filled by map.js. -->
       <input type="text" id="search" list="barangays" placeholder="Search your barangay…" autocomplete="off" enterkeyhint="search">
       <datalist id="barangays"></datalist>
 
-      <!-- Row of date buttons (tabs.js), then the Live button and time slider (0 to 1439 = minute of the day). -->
       <div class="days" id="days"></div>
       <div class="timeline">
         <button class="btn" id="liveBtn">Live</button>
@@ -49,7 +41,6 @@
         <span><i style="background:var(--pw)"></i>No confirmed outage</span>
       </div>
 
-      <!-- The Cebu City map. Each barangay is a path with data-n set to its name; map.js makes them clickable and draw.js colors them. -->
       <div class="map">
         <div class="zoom">
           <button id="zoomIn" aria-label="Zoom in">+</button>
@@ -62,7 +53,6 @@
       <p class="note">Source: schedules published by <a href="https://www.visayanelectric.com" target="_blank" rel="noopener">Visayan Electric (VECO)</a>, delivered through <a href="https://eulclavie.com/demowebsites/veco-outage/outages.json" target="_blank" rel="noopener">this data feed</a>.</p>
     </main>
 
-    <!-- Right column (stacks below on phones): selected-barangay panel (panel.js), unplaced areas (draw.js), crowd reports (crowd.js), rating card (feedback.js). -->
     <aside class="side">
       <div class="card" id="panel">Tap a barangay to see its schedule.</div>
       <div class="card" id="orphans" style="display:none"></div>
@@ -75,11 +65,9 @@
     </aside>
   </div>
 </div>
-<!-- Hover tooltip (map.js) and the rating popup (feedback.js). -->
 <div id="tip"></div>
 <dialog id="fbDialog" aria-label="Prototype feedback"></dialog>
 
-<!-- Starts the app. app.js imports all the other JS files. -->
-<script type="module" src="/assets/js/app.js?v=d8683157"></script>
+<script type="module" src="/assets/js/app.js?v=bf9cf411"></script>
 </body>
 </html>

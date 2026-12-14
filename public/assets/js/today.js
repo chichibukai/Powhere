@@ -3,11 +3,8 @@ import { classify, isActive, tagHtml, touchesDay } from './events.js';
 import { S, paths } from './state.js';
 import { $, esc, fmt, fmtDate, fmtMin, fmtRange, nowAbs, todayStr } from './utils.js';
 
-// Barangay names for an event (map-placed ones first, then names that aren't on the map).
-// today.js — the 'Today' card at the top and the 'Next brownouts' list.
 const areaNames = (e) => [...new Set([...e._k.map((k) => paths[k].dataset.n), ...e._o])].sort((a, b) => a.localeCompare(b));
 
-// areasHtml(e) -> '📍 Apas, Lahug' — or a collapsible list if more than 6 areas.
 const areasHtml = (e) => {
   const names = areaNames(e);
   if (!names.length) return '';
@@ -17,14 +14,6 @@ const areasHtml = (e) => {
     : `<details class="areas"><summary>📍 ${names.length} areas (tap to see)</summary>${list}</details>`;
 };
 
-// renderToday() -> the big 'Today' card. Always about the REAL current time (not the slider).
-// If 'my barangay' is set, only its events count; otherwise all of Cebu City.
-// The headline is picked in this order:
-//   nothing listed today -> "No confirmed brownout today"
-//   something active now -> "Brownout NOW" (red)
-//   something later      -> "Brownout later today" (orange)
-//   all have ended       -> "...have ended"
-//   others but not mine  -> "No confirmed brownout for your area today"
 export function renderToday() {
   const today = todayStr(), T = nowAbs();
   const hasMine = S.mine && paths[S.mine];
@@ -55,7 +44,6 @@ export function renderToday() {
     desc = `${who} is not on today’s list. Schedules can change, so check again later.`;
   }
 
-  // HTML for one event line in the card.
   const row = (e) => {
     const done = classify(e, T) === 'done';
     return `
@@ -67,7 +55,6 @@ export function renderToday() {
       ${tagHtml(e, T)}
     </div>`;
   };
-  // Split into 'Earlier today' and 'Now & later today' (sub-headings only if both exist).
   const ended = scope.filter((e) => classify(e, T) === 'done');
   const rest = scope.filter((e) => classify(e, T) !== 'done');
   const part = (label, list) => (list.length ? (ended.length && rest.length ? `<div class="sub">${label}</div>` : '') + list.map(row).join('') : '');
@@ -82,11 +69,8 @@ export function renderToday() {
     ${hasMine ? '' : '<div class="muted" style="margin-top:10px">Tap your barangay on the map and press “Set as mine” to see only your area.</div>'}`;
 }
 
-// inText(minutes) -> '45m', '3h 10m' or '2d 4h'
 const inText = (d) => (d < 60 ? `${d}m` : d < 1440 ? `${Math.floor(d / 60)}h ${d % 60}m` : `${Math.floor(d / 1440)}d ${Math.floor((d % 1440) / 60)}h`);
 
-// renderFuture() -> 'Next brownouts' card: every upcoming event (for 'my barangay' if set),
-// grouped by date, max 14 dates. Each date block has data-d so app.js can make it clickable.
 export function renderFuture() {
   const hasMine = S.mine && paths[S.mine];
   const who = hasMine ? paths[S.mine].dataset.n : 'Cebu City';
