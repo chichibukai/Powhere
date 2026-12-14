@@ -1,20 +1,8 @@
-// build.js — runs ONCE when you deploy (Vercel runs `node build.js`, see vercel.json).
-// It does not run in the browser and does not run on every visit.
-//
-// What it does:
-//   1. Reads the template views/index.html
-//   2. Fills in the {{PLACEHOLDERS}} in that template (CSS link, JS link, the map SVG, etc.)
-//   3. Saves the finished page as public/index.html, which Vercel then serves to visitors.
-//
-// Why the ?v=xxxx on file links? It is a "fingerprint" of the file's contents.
-// When a file changes, its fingerprint changes, so browsers download the new version
-// instead of using an old cached copy (assets are cached for a year, see vercel.json).
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
-// Folder paths used below. ROOT = the project folder (where this file lives).
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, 'public');
 const ASSETS = path.join(PUBLIC, 'assets');
